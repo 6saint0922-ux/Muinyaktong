@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 문진 스마트 상비약함 MVP 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--red:#E1251B;--red-ink:#C8102E;--red-soft:#FDECEA;--ink:#111111;--sub:#5F5F5F;--line:#E6E6E6;--bg:#FFFFFF;--panel:#F7F7F7;--ok:#16A34A;--amber:#B45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
+.top .in{max-width:1320px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:0}
+.tag{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.scn{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.scn button{background:#fff;border:1px solid var(--line);padding:0 14px;font-size:14px;font-weight:600}
+.scn button:hover{border-color:var(--red);color:var(--red-ink)}
+.scn .reset{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1320px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr)}}
+.label{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 8px;letter-spacing:.02em}
+/* device */
+.device{background:#fff;border:2px solid var(--ink);border-radius:28px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.dev-head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 12px;font-size:13px;color:var(--sub)}
+.dev-head b{color:var(--ink)}
+.screen{border:1px solid var(--line);border-radius:18px;min-height:470px;padding:28px;display:flex;flex-direction:column;gap:18px;background:#fff}
+.screen h2{margin:0;font-size:30px;line-height:1.3;letter-spacing:-.02em}
+.screen p.lead{margin:0;color:var(--sub);font-size:17px}
+.btn{background:var(--red);color:#fff;font-weight:700;padding:0 22px;min-height:56px;font-size:18px}
+.btn:hover{background:#C41D14}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.dark{background:var(--ink)}
+.btn[disabled]{background:#D4D4D4;color:#fff;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.who button{background:var(--panel);text-align:left;padding:16px;border:1.5px solid transparent}
+.who button:hover{border-color:var(--red)}
+.who b{display:block;font-size:17px}.who span{font-size:13px;color:var(--sub)}
+.pin{display:flex;gap:12px;justify-content:center}
+.pin i{width:52px;height:60px;border:2px solid var(--line);border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:800}
+.pin i.on{border-color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,92px);gap:10px;justify-content:center}
+.pad button{background:var(--panel);font-size:24px;font-weight:700;min-height:60px}
+.pad button:hover{background:#EDEDED}
+.err{color:var(--red-ink);font-weight:700;text-align:center;margin:0}
+.meds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.med{background:#fff;border:1.5px solid var(--line);text-align:left;padding:18px;display:flex;flex-direction:column;gap:6px;border-radius:16px}
+.med:hover:not([disabled]){border-color:var(--red)}
+.med b{font-size:20px}.med span{font-size:14px;color:var(--sub);line-height:1.5}
+.med em{font-style:normal;font-size:12px;font-weight:700;color:var(--red-ink)}
+.med[disabled]{opacity:.55;cursor:not-allowed}
+.q{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px}
+.q.yes{border-color:var(--red);background:var(--red-soft)}
+.q p{margin:0;flex:1;font-size:16px}
+.q .note{display:block;font-size:12px;color:var(--sub)}
+.yn{display:flex;gap:6px}
+.yn button{min-width:64px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.yn button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.yn button.sel.y{background:var(--red);border-color:var(--red)}
+.meas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mbox{border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.mbox .v{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.mbox .v.bad{color:var(--red-ink)}
+.mbox small{color:var(--sub);font-size:13px}
+.mbox label{font-size:12px;color:var(--sub);display:flex;gap:8px;align-items:center}
+.mbox input{width:84px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+.banner{border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.banner.ok{background:var(--ink);color:#fff}
+.banner.no{background:var(--red);color:#fff}
+.banner.hold{background:#fff;border:2px solid var(--red)}
+.banner h2{font-size:28px}
+.reasons{margin:0;padding-left:20px;font-size:16px}
+.small{font-size:13px;color:var(--sub);margin:0}
+.drawers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.dr{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;transition:transform .3s}
+.dr i{width:12px;height:12px;border-radius:50%;background:#9CA3AF;flex:none}
+.dr.open{border-color:var(--ok);transform:translateY(6px)}.dr.open i{background:var(--ok)}
+.dr.lock i{background:var(--red)}
+.dr span{margin-left:auto;color:var(--sub);font-weight:500}
+/* side */
+.side{display:flex;flex-direction:column;gap:20px}
+.card{border:1px solid var(--line);border-radius:20px;padding:18px;background:#fff}
+.phone .note-list{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto}
+.nt{border-radius:14px;padding:12px 14px;background:var(--panel);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.nt.alert{background:var(--red-soft);border:1.5px solid var(--red)}
+.nt.alert b{color:var(--red-ink)}
+.nt .meta{font-size:12px;color:var(--sub)}
+.nt .row button{min-height:36px;padding:0 12px;font-size:13px;font-weight:700}
+.nt .ck{background:var(--ink);color:#fff}
+.nt .esc{background:#fff;border:1px solid var(--line)}
+.done{color:var(--ok);font-weight:700;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{background:var(--panel);font-size:13px;font-weight:700;min-height:36px;padding:0 12px}
+.tabs button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600}
+.pill{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.g{background:#E8F6EC;color:#166534}.pill.r{background:var(--red-soft);color:var(--red-ink)}.pill.a{background:#FEF3C7;color:#92400E}
+.empty{color:var(--sub);font-size:14px;margin:0}
+footer{max-width:1320px;margin:0 auto;padding:8px 24px 40px;color:var(--sub);font-size:13px}
+@media(max-width:640px){.q{flex-wrap:wrap}.q p{flex-basis:100%}.yn{width:100%}.yn button{flex:1}.who,.meds,.meas{grid-template-columns:minmax(0,1fr)}.screen{padding:18px}.drawers{grid-template-columns:repeat(2,minmax(0,1fr))}.pad{grid-template-columns:repeat(3,72px)}}
+@media(prefers-reduced-motion:reduce){.dr{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<div class="brand">
+<svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 54 V40 a22 22 0 0 1 44 0 V54" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/><rect x="14" y="52" width="92" height="54" rx="27" fill="#E1251B"/><path d="M41 52 H60 V106 H41 A27 27 0 0 1 41 52 Z" fill="#111"/><circle cx="60" cy="73" r="7" fill="#fff"/><rect x="56.5" y="76" width="7" height="15" rx="3.5" fill="#fff"/></svg>
+<div>AI 문진 스마트 상비약함<small>10팀 · MVP 시안</small></div>
+<span class="tag">시연용</span>
+</div>
+<nav class="scn" aria-label="시연 시나리오">
+<button data-s="ok">① 정상 지급</button>
+<button data-s="risk">② 위험 신호 잠금</button>
+<button data-s="repeat">③ 반복 요청 보류</button>
+<button data-s="emer">④ 응급 안내</button>
+<button data-s="cluster">⑤ 생활관 설사 경보</button>
+<button class="reset" data-s="reset">처음부터</button>
+</nav>
+</div></header>
+
+<main>
+<section>
+<p class="label">상비약함 화면 (생활관 복도 벽걸이)</p>
+<div class="device">
+<div class="dev-head"><span><b>제7○○부대 1중대</b> · 상비약함 01</span><span id="clock">21:40</span></div>
+<div class="screen" id="screen" aria-live="polite"></div>
+<div class="drawers" id="drawers"></div>
+</div>
+</section>
+
+<aside class="side">
+<div class="card phone">
+<p class="label">당직 간부 단말 (지정 대리인)</p>
+<div class="note-list" id="notes"><p class="empty">아직 알림이 없습니다.</p></div>
+</div>
+<div class="card">
+<div class="tabs" role="tablist">
+<button class="on" data-t="log" role="tab">수여대장</button>
+<button data-t="stock" role="tab">재고·보관</button>
+<button data-t="room" role="tab">생활관 집계</button>
+</div>
+<div id="tab"></div>
+</div>
+</aside>
+</main>
+<footer>MVP 시안입니다. 판정 질문과 기준 숫자(체온, 산소포화도, 연속 지급 날수, 설사 건수)는 군의관·약사 자문단 감수 전 초안이며, 실제 약 지급·통신 기능은 없습니다. 기기는 병명을 추정하거나 약을 추천하지 않습니다.</footer>
+
+<script>
+(function(){
+const MEDS={
+ fever:{name:'해열진통제',form:'정제 1포장',eff:'열을 내리고 두통·치통·근육통 같은 통증을 덜어 줍니다.',
+  qs:[{t:'최근 24시간 안에 다른 해열진통제를 먹었다',k:'lock'},{t:'오늘 술을 마셨거나 간 질환 진단을 받은 적이 있다',k:'lock'},{t:'갑자기 생긴 아주 심한 두통, 또는 목이 뻣뻣하다',k:'lock'}]},
+ cold:{name:'종합감기약',form:'액상 1병',eff:'콧물, 코막힘, 기침, 목 아픔, 열 같은 감기 증상을 덜어 줍니다.',
+  qs:[{t:'열이 3일 넘게 계속된다',k:'lock'},{t:'숨이 차거나 쌕쌕거린다',k:'lock'},{t:'4시간 안에 운전이나 경계 근무가 있다',k:'warn',n:'졸음이 올 수 있어 안내만 합니다'}]},
+ digest:{name:'소화제',form:'액상 1병',eff:'체한 느낌, 더부룩함 같은 소화불량을 덜어 줍니다.',
+  qs:[{t:'오른쪽 아랫배가 계속 아프거나 누르면 심하게 아프다',k:'lock'},{t:'변이 검거나, 피를 토했다',k:'lock'},{t:'오늘 설사를 2번 이상 했다',k:'info',n:'생활관 집계에만 쓰입니다'}],feverLock:38.0},
+ patch:{name:'파스',form:'낱장 1매',eff:'근육통, 타박상, 삔 곳의 통증을 덜어 줍니다.',
+  qs:[{t:'붙일 곳에 상처가 있거나 피부가 벗겨졌다',k:'lock'},{t:'많이 붓고 움직이기 어렵거나 감각이 없다',k:'lock'}]}
+};
+const COMMON=[{t:'가슴이 아프거나 숨쉬기가 힘들다',k:'emer'},{t:'의식이 흐리거나 쓰러질 것 같다',k:'emer'},{t:'이 약에 알레르기 반응을 겪은 적이 있다',k:'lock'}];
+const RULE={feverHigh:39.0,spo2Low:94,repeatDays:3,clusterCount:3};
+const SOL=[
+ {id:'a',rank:'일병',name:'김민준',room:'1생활관',pin:'1234'},
+ {id:'b',rank:'상병',name:'이도윤',room:'2생활관',pin:'5678'},
+ {id:'c',rank:'이병',name:'박서준',room:'1생활관',pin:'2468'}];
+let S,stock,log,notes,history,diarrhea,clock,tab='log',timer=null,lastLog=null;
+function init(){
+ S={step:'idle'};
+ stock={fever:{n:8,exp:'2027.09'},cold:{n:6,exp:'2027.05'},digest:{n:7,exp:'2027.03'},patch:{n:12,exp:'2028.01'}};
+ log=[];notes=[];diarrhea={'1생활관':0,'2생활관':0};clock=21*60+40;
+ history={b:[{med:'fever',day:-2},{med:'fever',day:-1}]};
+ clearTimeout(timer);$('clock').textContent=hhmm(clock);render();renderSide();
+}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const tick=n=>{clock+=n;$('clock').textContent=hhmm(clock)};
+const mask=s=>s.name[0]+'○○ '+s.rank;
+const me=()=>SOL.find(x=>x.id===S.who);
+
+function drawers(state){
+ $('drawers').innerHTML=Object.keys(MEDS).map(k=>{
+  let c='';if(state==='open'&&S.med===k)c='open';if(state==='lock')c='lock';
+  return `<div class="dr ${c}"><i></i>${MEDS[k].name}<span>${stock[k].n}</span></div>`}).join('');
+}
+function render(){
+ const sc=$('screen');const st=S.step;let h='';let dstate='';
+ if(st==='idle'){
+  h=`<h2>몸이 불편하면<br>나라사랑카드를 대 주세요</h2><p class="lead">카드와 비밀번호로 본인을 확인합니다. 카메라는 쓰지 않습니다.</p>
+  <p class="label" style="margin-top:8px">시연: 카드를 댄 장병 고르기</p>
+  <div class="who">${SOL.map(s=>`<button data-who="${s.id}"><b>${s.rank} ${s.name}</b><span>${s.room} · 비밀번호 ${s.pin}</span></button>`).join('')}</div>
+  <p class="small">응급이면 화면을 쓰지 말고 당직 간부를 바로 부르거나 119에 전화하세요.</p>`;
+ }
+ if(st==='pin'){
+  const s=me();
+  h=`<h2>비밀번호 4자리</h2><p class="lead">${s.rank} ${esc(s.name)} · ${s.room}</p>
+  <div class="pin">${[0,1,2,3].map(i=>`<i class="${S.pin.length>i?'on':''}">${S.pin.length>i?'●':''}</i>`).join('')}</div>
+  ${S.pinErr?'<p class="err">비밀번호가 맞지 않아요. 다시 입력해 주세요.</p>':''}
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back" aria-label="지우기">←</button><button data-k="0">0</button><button data-k="home" aria-label="처음으로">✕</button></div>`;
+ }
+ if(st==='select'){
+  const s=me();const today=(history[s.id]||[]).filter(x=>x.day===0);
+  h=`<h2>어떤 약이 필요하세요?</h2><p class="lead">직접 골라 주세요. 기기는 병명을 추정하거나 약을 추천하지 않습니다.</p>
+  <div class="meds">${Object.entries(MEDS).map(([k,m])=>{const got=today.some(x=>x.med===k);const out=stock[k].n<1;
+   return `<button class="med" data-med="${k}" ${got||out?'disabled':''}><b>${m.name}</b><span>${m.eff}</span><em>${got?'오늘 이미 받았어요 (하루 1개)':out?'재고 없음':m.form+' · 1회분'}</em></button>`}).join('')}</div>
+  <div class="row"><button class="btn ghost" data-go="idle">처음으로</button></div>`;
+ }
+ if(st==='check'){
+  const m=MEDS[S.med];const all=[...COMMON,...m.qs];const done=all.every((q,i)=>S.ans[i]!==undefined);
+  h=`<h2>${m.name}을(를) 받기 전에 확인할게요</h2><p class="lead">해당하면 '예'를 눌러 주세요. 약 설명서와 자문단 기준의 질문입니다.</p>
+  <div style="display:flex;flex-direction:column;gap:10px">${all.map((q,i)=>`<div class="q ${S.ans[i]===true?'yes':''}"><p>${q.t}${q.n?`<span class="note">${q.n}</span>`:''}</p><div class="yn"><button data-a="${i}" data-v="1" class="${S.ans[i]===true?'sel y':''}">예</button><button data-a="${i}" data-v="0" class="${S.ans[i]===false?'sel':''}">아니요</button></div></div>`).join('')}</div>
+  <div class="row"><button class="btn ghost" data-go="select">이전</button><span class="grow"></span><button class="btn" data-go="measure" ${done?'':'disabled'}>다음: 측정하기</button></div>`;
+ }
+ if(st==='measure'){
+  const t=S.temp,o=S.spo2;
+  h=`<h2>체온과 산소포화도를 잴게요</h2><p class="lead">이마를 체온계에 대고, 검지를 측정기에 넣어 주세요. (식약처 허가 완제품)</p>
+  <div class="meas">
+   <div class="mbox"><small>체온</small><span class="v ${t>=RULE.feverHigh||(MEDS[S.med].feverLock&&t>=MEDS[S.med].feverLock)?'bad':''}">${t.toFixed(1)}℃</span><label>시연용 값 <input type="number" step="0.1" id="inT" value="${t}"></label></div>
+   <div class="mbox"><small>산소포화도</small><span class="v ${o<RULE.spo2Low?'bad':''}">${o}%</span><label>시연용 값 <input type="number" id="inO" value="${o}"></label></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-go="check">이전</button><span class="grow"></span><button class="btn" data-go="judge">결과 보기</button></div>`;
+ }
+ if(st==='result'){
+  const r=S.res,m=MEDS[S.med];
+  if(r.kind==='ok'){dstate='open';
+   h=`<div class="banner ok"><h2>${m.name} 칸이 열렸어요</h2><p style="margin:0">포장 그대로 1개를 꺼내 주세요. 당직 간부에게 지급 알림이 갔습니다.</p></div>
+   ${r.warn.length?`<p class="small" style="color:var(--amber);font-weight:700">안내: ${r.warn.join(' · ')} → 졸음이 올 수 있어요. 근무 전이면 당직 간부에게 알려 주세요.</p>`:''}
+   <p class="small">설명서의 1회 용량만 드세요. 같은 약을 ${RULE.repeatDays}일 연속 받으면 군의관 확인으로 넘어갑니다.</p>
+   <div class="row"><span class="grow"></span><button class="btn dark" data-go="take">꺼냈어요 (칸 닫기)</button></div>`;}
+  if(r.kind==='lock'){dstate='lock';
+   h=`<div class="banner no"><h2>약 대신 사람에게 연결할게요</h2><p style="margin:0">모든 칸을 잠갔어요. 당직 간부와 의무 담당을 불렀습니다.</p></div>
+   <div><p class="label">잠근 이유</p><ul class="reasons">${r.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <p class="small">이 자리에서 기다려 주세요. 기기는 원인이나 병명을 판단하지 않습니다.</p>
+   <div class="row"><span class="grow"></span><button class="btn ghost" data-go="idle">처음으로</button></div>`;}
+  if(r.kind==='emer'){dstate='lock';
+   h=`<div class="banner no"><h2>지금 바로 도움을 요청하세요</h2><p style="margin:0">응급일 수 있어요. 당직 간부와 의무 담당을 이미 불렀습니다.</p></div>
+   <ul class="reasons">${r.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="row"><button class="btn">119 연결</button><button class="btn dark">국군의무사령부 의료종합상황센터 연결</button></div>
+   <p class="small">혼자 이동하지 말고, 옆 사람에게 알려 주세요. (시연: 실제 전화 연결은 없습니다)</p>
+   <div class="row"><span class="grow"></span><button class="btn ghost" data-go="idle">처음으로</button></div>`;}
+  if(r.kind==='hold'){dstate='lock';
+   h=`<div class="banner hold"><h2>군의관 확인이 필요해요</h2><p style="margin:0;color:var(--sub)">같은 약을 ${RULE.repeatDays}일 연속 요청했어요. 낫지 않고 되풀이되는 증상은 진료가 먼저입니다.</p></div>
+   <p class="small">군의관 확인 요청을 보냈고, 당직 간부에게도 알렸습니다. 기록은 군의관과 지정 대리인만 봅니다.</p>
+   <div class="row"><span class="grow"></span><button class="btn ghost" data-go="idle">처음으로</button></div>`;}
+ }
+ if(st==='bye'){
+  h=`<h2>기록했어요. 빨리 낫길 바라요</h2><p class="lead">${MEDS[S.med].name} 1개 · 남은 수량 ${stock[S.med].n}개</p>
+  <div class="card" style="background:var(--panel);border:0"><p class="label">약을 먹고 이상이 생기면</p>
+  <p style="margin:0;font-size:15px">당직 간부에게 바로 알리세요. 정상 복용 중 생긴 중대한 부작용은 한국의약품안전관리원 의약품 부작용 피해구제를 신청할 수 있어요. 이 지급 기록이 증거가 됩니다.</p></div>
+  <div class="row"><span class="grow"></span><button class="btn" data-go="idle">처음으로</button></div>`;
+ }
+ sc.innerHTML=h;drawers(dstate);
+}
+function judge(){
+ const s=me(),m=MEDS[S.med],all=[...COMMON,...m.qs];const why=[],warn=[];let kind='ok';
+ all.forEach((q,i)=>{if(S.ans[i]){if(q.k==='emer'){kind='emer';why.push(q.t)}else if(q.k==='lock'){if(kind!=='emer')kind='lock';why.push(q.t)}else if(q.k==='warn')warn.push(q.t)}});
+ if(S.spo2<RULE.spo2Low){if(kind==='ok')kind='lock';why.push(`산소포화도 ${S.spo2}% (기준 ${RULE.spo2Low}% 미만)`)}
+ if(S.temp>=RULE.feverHigh){if(kind==='ok')kind='lock';why.push(`체온 ${S.temp.toFixed(1)}℃ (기준 ${RULE.feverHigh}℃ 이상)`)}
+ else if(m.feverLock&&S.temp>=m.feverLock){if(kind==='ok')kind='lock';why.push(`${m.name} 선택 중 체온 ${S.temp.toFixed(1)}℃ (기준 ${m.feverLock}℃ 이상)`)}
+ if(kind==='ok'){const h=history[s.id]||[];const run=[-1,-2].filter(d=>h.some(x=>x.med===S.med&&x.day===d)).length;if(run>=RULE.repeatDays-1)kind='hold'}
+ const dq=m.qs.findIndex(q=>q.k==='info');
+ let cluster=false;if(dq>-1&&S.ans[COMMON.length+dq]){diarrhea[s.room]++;cluster=diarrhea[s.room]===RULE.clusterCount}
+ S.res={kind,why,warn};S.step='result';tick(4);
+ const who=`${s.room} ${mask(s)}`;lastLog=null;
+ if(kind==='ok'){stock[S.med].n--;(history[s.id]=history[s.id]||[]).push({med:S.med,day:0});
+  lastLog=addLog(who,m.name,'지급','g');addNote({title:`${who} · ${m.name} 1개 지급`,body:'위험 신호 없음. 확인 버튼을 눌러 주세요.',ck:true})}
+ if(kind==='lock'){lastLog=addLog(who,m.name,'잠금','r');addNote({alert:true,title:`${who} · 위험 신호로 잠금`,body:'이유: '+why.join(' / '),ck:true})}
+ if(kind==='emer'){lastLog=addLog(who,m.name,'응급 안내','r');addNote({alert:true,title:`응급 · ${who}`,body:'상비약함 01 앞. 이유: '+why.join(' / ')+'. 119·의료종합상황센터 안내 표시됨.',ck:true})}
+ if(kind==='hold'){lastLog=addLog(who,m.name,'군의관 확인 대기','a');addNote({title:`${who} · ${m.name} ${RULE.repeatDays}일 연속 요청`,body:'지급 보류. 군의관 확인 요청을 보냈습니다.',ck:true})}
+ if(cluster){lastLog=null;addNote({alert:true,title:`${s.room} 설사 오늘 ${RULE.clusterCount}건`,body:'이름 없이 집계한 생활관 경보입니다. 의무 담당에게 함께 전달했어요.'})}
+ render();renderSide();
+}
+function addLog(who,med,res,c){const e={t:hhmm(clock),who,med,res,c,ok:false};log.unshift(e);return e}
+function addNote(n){n.id=Date.now()+Math.random();n.log=lastLog;n.t=hhmm(clock);n.to='당직 간부 1';notes.unshift(n)}
+function renderSide(){
+ $('notes').innerHTML=notes.length?notes.map(n=>`<div class="nt ${n.alert?'alert':''}"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><span class="meta">${n.t} · 받은 사람: ${n.to}</span>${n.ck?(n.done?`<span class="done">확인함 ${n.done}</span>`:`<div class="row"><button class="ck" data-ck="${n.id}">확인</button><button class="esc" data-esc="${n.id}">시연: 30분 지남</button></div>`):''}</div>`).join(''):'<p class="empty">아직 알림이 없습니다.</p>';
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ let h='';
+ if(tab==='log')h=log.length?`<table><thead><tr><th>시각</th><th>누구</th><th>약</th><th>결과</th><th>간부 확인</th></tr></thead><tbody>${log.map(l=>`<tr><td>${l.t}</td><td>${esc(l.who)}</td><td>${l.med}</td><td><span class="pill ${l.c}">${l.res}</span></td><td>${l.ok?'완료':'대기'}</td></tr>`).join('')}</tbody></table><p class="small" style="margin-top:8px">지급·차단 기록은 5년 보관합니다. 개인 기록은 군의관과 지정 대리인만 봅니다.</p>`:'<p class="empty">기록이 없습니다.</p>';
+ if(tab==='stock')h=`<table><thead><tr><th>칸</th><th>수량</th><th>유효기간</th></tr></thead><tbody>${Object.entries(MEDS).map(([k,m])=>`<tr><td>${m.name}</td><td>${stock[k].n}${stock[k].n<=3?' <span class="pill r">보충 필요</span>':''}</td><td>${stock[k].exp}</td></tr>`).join('')}</tbody></table>
+ <p class="small" style="margin-top:8px">내부 온도 23.1℃ · 공급 약국 월 1회 정기 보충, 재고 알림 때 수시 보충</p>
+ <div class="row" style="margin-top:10px"><button class="btn ghost" style="min-height:40px;font-size:14px" id="sign">${S.signed?'주간 점검 서명 완료 ('+S.signed+')':'대리인 주간 점검 서명'}</button></div>`;
+ if(tab==='room')h=`<table><thead><tr><th>생활관</th><th>오늘 설사 응답</th><th>상태</th></tr></thead><tbody>${Object.entries(diarrhea).map(([r,n])=>`<tr><td>${r}</td><td>${n}건</td><td>${n>=RULE.clusterCount?'<span class="pill r">집단 경보</span>':'<span class="pill g">정상</span>'}</td></tr>`).join('')}</tbody></table><p class="small" style="margin-top:8px">지휘관·간부는 이름 없이 생활관 단위 숫자만 봅니다. 경보 기준: 하루 ${RULE.clusterCount}건.</p>`;
+ $('tab').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.who){S={step:'pin',who:b.dataset.who,pin:''};render();return}
+ if(b.dataset.k){const k=b.dataset.k;if(k==='home'){S={step:'idle'};render();return}
+  if(k==='back')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=k;S.pinErr=false;
+  if(S.pin.length===4){if(S.pin===me().pin){S.step='select';tick(1)}else{S.pin='';S.pinErr=true}}render();return}
+ if(b.dataset.med){S.med=b.dataset.med;S.ans={};S.temp=36.8;S.spo2=98;S.step='check';render();return}
+ if(b.dataset.a!==undefined){S.ans[b.dataset.a]=b.dataset.v==='1';render();return}
+ if(b.dataset.go){const g=b.dataset.go;
+  if(g==='measure'){S.step='measure';tick(1)}
+  else if(g==='judge'){const t=parseFloat($('inT').value),o=parseInt($('inO').value,10);if(!isNaN(t))S.temp=t;if(!isNaN(o))S.spo2=o;judge();return}
+  else if(g==='take'){S.step='bye';tick(1)}
+  else if(g==='idle'){S={step:'idle'}}
+  else S.step=g;
+  render();return}
+ if(b.dataset.ck){const n=notes.find(x=>String(x.id)===b.dataset.ck);n.done=hhmm(clock);if(n.log)n.log.ok=true;renderSide();return}
+ if(b.dataset.esc){const n=notes.find(x=>String(x.id)===b.dataset.esc);tick(30);n.to='당직 간부 2 (30분 미확인으로 재알림)';n.t=hhmm(clock);renderSide();return}
+ if(b.dataset.t){tab=b.dataset.t;renderSide();return}
+ if(b.id==='sign'){S.signed=hhmm(clock);renderSide();return}
+ if(b.dataset.s)scenario(b.dataset.s);
+});
+function answerAll(yesIdx){const all=[...COMMON,...MEDS[S.med].qs];S.ans={};all.forEach((q,i)=>S.ans[i]=yesIdx.includes(i))}
+function scenario(k){
+ if(k==='reset'){init();return}
+ const map={ok:['a','digest',[]],risk:['a','digest',[3]],repeat:['b','fever',[]],emer:['c','cold',[0]],cluster:['c','digest',[5]]};
+ const [w,m,y]=map[k];
+ if(k==='cluster'&&diarrhea['1생활관']<RULE.clusterCount-1)diarrhea['1생활관']=RULE.clusterCount-1;
+ if(k==='cluster'||k==='ok'||k==='risk'){(history[w]||[]).forEach(x=>{if(x.day===0)x.day=-5})}
+ S={step:'measure',who:w,med:m,temp:36.8,spo2:98};answerAll(y);render();
+ setTimeout(()=>{if(S.step==='measure')$('screen').querySelector('[data-go="judge"]').click()},600);
+}
+init();
+})();
+</script>
+</body>
+</html>
